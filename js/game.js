@@ -429,7 +429,7 @@ function drawNext(){
   const slotH = h/4;
   const tmp = CELL;
   for (let i=0;i<count;i++){
-    const type = next[i];
+    const type = next[i].type;
     const mat = SHAPES[type];
     const n = mat.length;
     let minR=n,maxR=-1,minC=n,maxC=-1;
