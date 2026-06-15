@@ -54,6 +54,27 @@ const COLORS = {
 
 const TYPES = ['I','O','T','S','Z','J','L'];
 
+// ---- Themes ----
+const THEMES = {
+  neon:     { label:'🌙', grid:'rgba(120,140,255,0.06)', glow:6 },
+  day:      { label:'☀️', grid:'rgba(40,60,120,0.10)',   glow:3 },
+  midnight: { label:'🌑', grid:'rgba(80,80,110,0.08)',   glow:10 },
+  sunset:   { label:'🌅', grid:'rgba(255,170,100,0.07)', glow:5 },
+};
+const THEME_KEYS = Object.keys(THEMES);
+let themeIdx = Math.max(0, THEME_KEYS.indexOf(localStorage.getItem('neonTetrisTheme')||'neon'));
+let GRID_COLOR = THEMES[THEME_KEYS[themeIdx]].grid;
+let GLOW = THEMES[THEME_KEYS[themeIdx]].glow;
+function cycleTheme(){
+  themeIdx = (themeIdx+1) % THEME_KEYS.length;
+  const k = THEME_KEYS[themeIdx];
+  document.documentElement.setAttribute('data-theme', k);
+  GRID_COLOR = THEMES[k].grid;
+  GLOW = THEMES[k].glow;
+  themeBtn.textContent = THEMES[k].label;
+  localStorage.setItem('neonTetrisTheme', k);
+}
+
 // scoring per lines cleared at level multiplier
 const LINE_SCORE = [0, 100, 300, 500, 800];
 const CLEAR_NAMES = ['','SINGLE','DOUBLE','TRIPLE','TETRIS'];
@@ -87,6 +108,7 @@ const overlayTitle = document.getElementById('overlayTitle');
 const overlaySub = document.getElementById('overlaySub');
 const overlayBtn = document.getElementById('overlayBtn');
 
+const themeBtn = document.getElementById('themeBtn');
 const muteBtn = document.getElementById('muteBtn');
 const pauseBtn = document.getElementById('pauseBtn');
 const restartBtn = document.getElementById('restartBtn');
@@ -333,7 +355,7 @@ function drawCell(ctx, x, y, type, alpha=1, ghost=false){
   ctx.strokeRect(px+0.5, py+0.5, size-1, size-1);
   // glow
   ctx.shadowColor = base;
-  ctx.shadowBlur = 6;
+  ctx.shadowBlur = GLOW;
   ctx.strokeStyle = shade(base,1.1);
   ctx.strokeRect(px+1, py+1, size-2, size-2);
   ctx.shadowBlur = 0;
@@ -352,7 +374,7 @@ function drawBoard(){
   const w = COLS*CELL, h = ROWS*CELL;
   bctx.clearRect(0,0,w,h);
   // grid
-  bctx.strokeStyle = 'rgba(120,140,255,0.06)';
+  bctx.strokeStyle = GRID_COLOR;
   bctx.lineWidth = 1;
   for (let x=0;x<=COLS;x++){ bctx.beginPath(); bctx.moveTo(x*CELL,0); bctx.lineTo(x*CELL,h); bctx.stroke(); }
   for (let y=0;y<=ROWS;y++){ bctx.beginPath(); bctx.moveTo(0,y*CELL); bctx.lineTo(w,y*CELL); bctx.stroke(); }
@@ -665,6 +687,7 @@ boardCanvas.addEventListener('touchend',(e)=>{
 });
 
 // ---- Toolbar ----
+themeBtn.addEventListener('click', cycleTheme);
 pauseBtn.addEventListener('click',()=>{Sound.unlock();pause();});
 restartBtn.addEventListener('click',()=>{Sound.unlock();newGame();});
 muteBtn.addEventListener('click',()=>{
@@ -678,6 +701,10 @@ muteBtn.addEventListener('click',()=>{
 overlay.addEventListener('click',(e)=>{ if(e.target===overlay && paused) pause(); });
 
 // ---- Boot ----
+{ const k = THEME_KEYS[themeIdx];
+  document.documentElement.setAttribute('data-theme', k);
+  themeBtn.textContent = THEMES[k].label;
+}
 resize();
 newGame();
 
