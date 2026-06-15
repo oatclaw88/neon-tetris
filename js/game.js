@@ -401,8 +401,8 @@ function drawBoard(){
     for (let y=0;y<n;y++){
       for (let x=0;x<n;x++){
         if (cur.mat[y][x]){
-          const by = cur.y+y - HIDDEN;
-          if (by>=0) drawCell(bctx, cur.x+x, gy+y-HIDDEN, cur.type, 1, true);
+          const by = gy+y - HIDDEN;
+          if (by>=0) drawCell(bctx, cur.x+x, by, cur.type, 1, true);
         }
       }
     }
